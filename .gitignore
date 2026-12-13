@@ -1,0 +1,5 @@
+*.tmp
+.DS_Store
+# Never commit secrets. Scripts prompt for every password.
+*.pfx
+*.key
