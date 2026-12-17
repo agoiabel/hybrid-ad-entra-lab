@@ -1,96 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="Inter, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" font-family="Inter, Helvetica, Arial, sans-serif">
   <defs>
-    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2a4a"/></marker>
-    <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f7c86"/></marker>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475467"/></marker>
+    <marker id="q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#98a2b3"/></marker>
+    <style>
+      .zone{fill:#f8fafc;stroke:#d0d5dd;stroke-width:1.5;stroke-dasharray:5 4}
+      .box{fill:#fff;stroke:#d0d5dd;stroke-width:1.5}
+      .hub{fill:#e6f2f1;stroke:#0f6e6e;stroke-width:2}
+      .next{fill:#fff;stroke:#98a2b3;stroke-width:1.5;stroke-dasharray:6 4}
+      .t{font-size:15px;font-weight:700;fill:#14181f}
+      .z{font-size:12px;font-weight:700;fill:#5b6472;letter-spacing:.5px}
+      .s{font-size:12px;fill:#5b6472}
+      .m{font-size:12px;fill:#344054;font-family:ui-monospace, Menlo, monospace}
+      .l{font-size:12px;fill:#344054}
+      .n{font-size:12px;fill:#98a2b3}
+      .tn{font-size:15px;font-weight:700;fill:#98a2b3}
+      .ln{stroke:#475467;stroke-width:1.6;fill:none}
+      .lq{stroke:#98a2b3;stroke-width:1.6;fill:none;stroke-dasharray:6 4}
+    </style>
   </defs>
-  <rect width="960" height="470" fill="#ffffff"/>
+  <rect width="920" height="520" fill="#ffffff"/>
 
-  <!-- Azure -->
-  <rect x="14" y="14" width="500" height="442" rx="14" fill="#eef4fc" stroke="#2a63b8" stroke-width="1.5"/>
-  <text x="32" y="40" font-size="13" font-weight="800" fill="#1d4f9a">Microsoft Azure · "FREE credit – labs" · Sweden Central</text>
-  <text x="32" y="58" font-size="10.5" fill="#44506a">Resource group rg-kestrel-hybrid · delete it when the screenshots are done</text>
+  <!-- Azure zone -->
+  <rect class="zone" x="20" y="20" width="620" height="370" rx="12"/>
+  <text class="z" x="38" y="46">MICROSOFT AZURE · VNET 172.16.0.0/24 · NO INBOUND PORTS</text>
 
-  <rect x="32" y="72" width="464" height="300" rx="10" fill="#ffffff" stroke="#9db6dd" stroke-dasharray="5 4"/>
-  <text x="46" y="92" font-size="10.5" font-weight="700" fill="#1d4f9a">vnet-swedencentral-1 · snet-swedencentral-1 172.16.0.0/24 · DNS → 172.16.0.4</text>
+  <!-- Bastion -->
+  <rect class="box" x="40" y="70" width="190" height="80" rx="10"/>
+  <text class="t" x="56" y="100">Azure Bastion</text>
+  <text class="s" x="56" y="122">RDP in the browser,</text>
+  <text class="s" x="56" y="140">no public port 3389</text>
 
-  <rect x="48" y="104" width="432" height="254" rx="10" fill="#1b2a4a"/>
-  <text x="64" y="128" font-size="14" font-weight="800" fill="#fff">DC01 · 172.16.0.4 · Windows Server 2022</text>
-  <text x="64" y="146" font-size="10.5" fill="#b9c6e4">Standard_B2ls_v2 (2 vCPU, 4 GB) · auto-shutdown 19:00</text>
+  <!-- DC -->
+  <rect class="box" x="40" y="200" width="190" height="160" rx="10"/>
+  <text class="t" x="56" y="230">DC01</text>
+  <text class="s" x="56" y="252">Windows Server 2022</text>
+  <text class="s" x="56" y="272">AD DS + DNS, 172.16.0.4</text>
+  <text class="m" x="56" y="300">corp.agoiabel.com</text>
+  <text class="s" x="56" y="320">NetBIOS: KESTREL</text>
+  <text class="s" x="56" y="340">Functional level 2016</text>
 
-  <rect x="64" y="158" width="200" height="186" rx="8" fill="#26385f"/>
-  <text x="76" y="178" font-size="11.5" font-weight="800" fill="#fff">AD DS + DNS</text>
-  <text x="76" y="195" font-size="10" fill="#d7def0">corp.agoiabel.com (KESTREL)</text>
-  <text x="76" y="214" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#9fd3ff">OU=Kestrel</text>
-  <text x="86" y="229" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#7ee0a0">├ Users  ⟵ synced</text>
-  <text x="86" y="243" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#7ee0a0">├ Groups ⟵ synced</text>
-  <text x="86" y="257" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#c9cfdd">├ Admins</text>
-  <text x="86" y="271" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#c9cfdd">├ ServiceAccounts</text>
-  <text x="86" y="285" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#c9cfdd">├ Computers</text>
-  <text x="86" y="299" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#c9cfdd">└ Disabled</text>
-  <text x="76" y="322" font-size="9.4" fill="#d7def0">GPOs · delegation · gMSA</text>
-  <text x="76" y="336" font-size="9.4" fill="#d7def0">Finance share (AGDLP)</text>
+  <!-- OU hub -->
+  <rect class="hub" x="270" y="70" width="350" height="290" rx="12"/>
+  <text class="t" x="290" y="100">OU=Kestrel</text>
+  <text class="m" x="290" y="128">├ Users</text>
+  <text class="m" x="290" y="148">│  ├ Engineering · Finance · IT</text>
+  <text class="s" x="320" y="168">staff, one OU per department</text>
+  <text class="m" x="290" y="192">├ Groups</text>
+  <text class="s" x="320" y="212">GG-* global, DL-* domain local (AGDLP)</text>
+  <text class="m" x="290" y="236">├ Admins</text>
+  <text class="s" x="320" y="256">adm-t0-* accounts, Protected Users</text>
+  <text class="m" x="290" y="280">├ ServiceAccounts</text>
+  <text class="s" x="320" y="300">gMSAs, legacy account for contrast</text>
+  <text class="m" x="290" y="324">├ Computers</text>
+  <text class="m" x="290" y="344">└ Disabled</text>
 
-  <rect x="276" y="158" width="190" height="112" rx="8" fill="#0f7c86"/>
-  <text x="288" y="178" font-size="11.5" font-weight="800" fill="#fff">Cloud Sync agent</text>
-  <text x="288" y="195" font-size="9.6" fill="#e6fbfc">Microsoft Entra provisioning</text>
-  <text x="288" y="209" font-size="9.6" fill="#e6fbfc">agent. Runs as the gMSA</text>
-  <text x="288" y="224" font-family="DejaVu Sans Mono, monospace" font-size="9.2" fill="#fff">KESTREL\provAgentgMSA$</text>
-  <text x="288" y="242" font-size="9.6" fill="#e6fbfc">Reads AD, sends changes and</text>
-  <text x="288" y="256" font-size="9.6" fill="#e6fbfc">password hashes. No inbound port.</text>
+  <!-- Policies -->
+  <rect class="box" x="680" y="70" width="220" height="140" rx="10"/>
+  <text class="t" x="696" y="100">Password policies</text>
+  <text class="s" x="696" y="124">Domain (GPO): 14 characters,</text>
+  <text class="s" x="696" y="142">lockout after 5 attempts</text>
+  <text class="s" x="696" y="168">Tier 0 (fine-grained PSO):</text>
+  <text class="s" x="696" y="186">20 characters, lockout after 3</text>
 
-  <rect x="276" y="280" width="190" height="64" rx="8" fill="#3b4a6b"/>
-  <text x="288" y="299" font-size="10.5" font-weight="800" fill="#fff">Security log</text>
-  <text x="288" y="315" font-size="9.4" fill="#d7def0">4720 · 4728 · 4625 · 4740</text>
-  <text x="288" y="330" font-size="9.4" fill="#d7def0">→ Project 3 (Sentinel)</text>
+  <!-- Finance share -->
+  <rect class="box" x="680" y="240" width="220" height="120" rx="10"/>
+  <text class="t" x="696" y="270">Finance share</text>
+  <text class="s" x="696" y="294">Permission on one group only:</text>
+  <text class="m" x="696" y="314">DL-FinanceShare-Modify</text>
+  <text class="s" x="696" y="336">which contains GG-Finance</text>
 
-  <!-- Bastion + you -->
-  <rect x="32" y="386" width="220" height="56" rx="9" fill="#ffffff" stroke="#2a63b8"/>
-  <text x="44" y="406" font-size="11" font-weight="800" fill="#1d4f9a">Bastion Developer (free)</text>
-  <text x="44" y="422" font-size="9.6" fill="#44506a">RDP in the browser. No inbound</text>
-  <text x="44" y="435" font-size="9.6" fill="#44506a">rule, no open 3389.</text>
-  <rect x="270" y="386" width="226" height="56" rx="9" fill="#ffffff" stroke="#2a63b8"/>
-  <text x="282" y="406" font-size="11" font-weight="800" fill="#1d4f9a">Public IP: outbound only</text>
-  <text x="282" y="422" font-size="9.6" fill="#44506a">Lets the agent reach Entra over</text>
-  <text x="282" y="435" font-size="9.6" fill="#44506a">HTTPS. NSG: no inbound rules.</text>
-  <path d="M142 386 L142 366" stroke="#1b2a4a" stroke-width="1.6" marker-end="url(#ar)"/>
+  <!-- Scripts -->
+  <rect class="box" x="270" y="430" width="350" height="70" rx="10"/>
+  <text class="t" x="290" y="460">PowerShell scripts in Git</text>
+  <text class="s" x="290" y="480">Forest, OUs, users, groups, tiering, gMSA, policy</text>
 
-  <!-- Entra -->
-  <rect x="604" y="14" width="342" height="300" rx="14" fill="#f3effd" stroke="#6d4ce0" stroke-width="1.5"/>
-  <text x="622" y="40" font-size="13" font-weight="800" fill="#5536b8">Microsoft Entra ID · PROPEL2026</text>
-  <text x="622" y="58" font-size="10.5" fill="#44506a">Works on Entra ID Free: no licence needed</text>
+  <!-- Next: Entra -->
+  <rect class="next" x="680" y="430" width="220" height="70" rx="10"/>
+  <text class="tn" x="696" y="460">Microsoft Entra ID</text>
+  <text class="n" x="696" y="480">Next phase: Cloud Sync</text>
 
-  <rect x="620" y="70" width="310" height="80" rx="9" fill="#6d4ce0"/>
-  <text x="634" y="90" font-size="11.5" font-weight="800" fill="#fff">Cloud sync configuration</text>
-  <text x="634" y="107" font-size="9.8" fill="#efeaff">Scope: OU=Users and OU=Groups only</text>
-  <text x="634" y="122" font-size="9.8" fill="#efeaff">Password hash sync on · runs every ~2 minutes</text>
-  <text x="634" y="137" font-size="9.8" fill="#efeaff">Accidental-delete protection · provisioning logs</text>
+  <!-- arrows -->
+  <path class="ln" d="M135 150 L135 200" marker-end="url(#a)"/>
+  <text class="l" x="143" y="180">admin RDP</text>
 
-  <rect x="620" y="160" width="150" height="86" rx="9" fill="#ffffff" stroke="#b9a8f0"/>
-  <text x="632" y="180" font-size="11" font-weight="800" fill="#5536b8">Users</text>
-  <text x="632" y="196" font-size="9.4" fill="#44506a">@kestrel.agoiabel.com</text>
-  <text x="632" y="211" font-size="9.4" fill="#44506a">Source of authority: AD</text>
-  <text x="632" y="226" font-size="9.4" fill="#44506a">Read-only in Entra</text>
-  <rect x="780" y="160" width="150" height="86" rx="9" fill="#ffffff" stroke="#b9a8f0"/>
-  <text x="792" y="180" font-size="11" font-weight="800" fill="#5536b8">Groups</text>
-  <text x="792" y="196" font-size="9.4" fill="#44506a">GG-Engineering</text>
-  <text x="792" y="211" font-size="9.4" fill="#44506a">GG-Finance · GG-IT …</text>
-  <text x="792" y="226" font-size="9.4" fill="#44506a">Memberships follow AD</text>
-  <rect x="620" y="256" width="310" height="44" rx="9" fill="#ffffff" stroke="#b9a8f0"/>
-  <text x="632" y="275" font-size="10.5" font-weight="800" fill="#5536b8">Custom domain: kestrel.agoiabel.com ✓</text>
-  <text x="632" y="291" font-size="9.4" fill="#44506a">Unverified suffixes become @PROPEL2026.onmicrosoft.com</text>
+  <path class="ln" d="M230 280 L270 280" marker-end="url(#a)"/>
 
-  <!-- sync arrow -->
-  <path d="M466 206 C 530 206, 560 110, 618 110" fill="none" stroke="#0f7c86" stroke-width="2.4" marker-end="url(#arg)"/>
-  <rect x="512" y="150" width="86" height="40" rx="6" fill="#e8f6f7" stroke="#0f7c86"/>
-  <text x="555" y="166" font-size="9.6" font-weight="800" fill="#0f6b74" text-anchor="middle">HTTPS 443</text>
-  <text x="555" y="181" font-size="9" fill="#0f6b74" text-anchor="middle">outbound only</text>
+  <path class="ln" d="M445 430 L445 360" marker-end="url(#a)"/>
+  <text class="l" x="453" y="400">build / rebuild</text>
 
-  <!-- apps -->
-  <rect x="604" y="330" width="342" height="126" rx="14" fill="#f6f7fa" stroke="#9aa3b5"/>
-  <text x="622" y="354" font-size="12" font-weight="800" fill="#1b2a4a">Where staff sign in with their AD password</text>
-  <text x="622" y="374" font-size="10" fill="#44506a">• My Apps, Microsoft 365, Azure portal</text>
-  <text x="622" y="392" font-size="10" fill="#44506a">• Any Entra SSO app</text>
-  <text x="622" y="410" font-size="10" fill="#44506a">• Optional: Okta and the Identity Lab app (Project 1),</text>
-  <text x="634" y="426" font-size="10" fill="#44506a">through the Entra (Kestrel) federation</text>
-  <path d="M775 314 L775 328" stroke="#1b2a4a" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path class="ln" d="M620 140 L680 140" marker-end="url(#a)"/>
+  <path class="ln" d="M620 212 L650 212 L650 300 L680 300" marker-end="url(#a)"/>
+
+  <path class="lq" d="M620 345 L645 345 L645 465 L680 465" marker-end="url(#q)"/>
+  <text class="n" x="696" y="420">scope: Users, Groups</text>
 </svg>
