@@ -8,7 +8,7 @@ $cutoff = (Get-Date).AddDays(-$DaysInactive)
 $base   = (Get-ADDomain).DistinguishedName
 $props  = "LastLogonDate", "PasswordNeverExpires", "PasswordLastSet", "WhenCreated", "Enabled"
 
-$rows = foreach ($u in Get-ADUser -SearchBase "OU=Kestrel,$base" -Filter * -Properties $props) {
+$rows = foreach ($u in Get-ADUser -SearchBase "OU=CodeNest,$base" -Filter * -Properties $props) {
     $why = @()
     if ($u.Enabled -and $u.LastLogonDate -and $u.LastLogonDate -lt $cutoff)     { $why += "No sign-in for $DaysInactive+ days" }
     if ($u.Enabled -and -not $u.LastLogonDate -and $u.WhenCreated -lt $cutoff)  { $why += "Never signed in" }

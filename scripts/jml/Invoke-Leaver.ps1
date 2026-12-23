@@ -12,6 +12,6 @@ Get-ADPrincipalGroupMembership $User | Where-Object Name -ne "Domain Users" |
     ForEach-Object { Remove-ADGroupMember $_ -Members $User -Confirm:$false }
 
 if ($MoveToDisabledOU) {
-    Move-ADObject (Get-ADUser $User).DistinguishedName -TargetPath "OU=Disabled,OU=Kestrel,$base"
+    Move-ADObject (Get-ADUser $User).DistinguishedName -TargetPath "OU=Disabled,OU=CodeNest,$base"
 }
 Get-ADUser $User -Properties Description | Select-Object SamAccountName, Enabled, DistinguishedName, Description

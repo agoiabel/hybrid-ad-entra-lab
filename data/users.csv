@@ -1,9 +1,11 @@
-FirstName,LastName,Department,Title
-Dana,Cole,Engineering,Platform Engineer
-Ravi,Shah,Engineering,Software Engineer
-Mia,Novak,Engineering,QA Engineer
-Tom,Berg,IT,Helpdesk Analyst
-Sara,Lind,IT,Systems Administrator
-Leo,Marsh,Finance,Accountant
-Ana,Costa,Finance,Finance Manager
-Ben,Ortiz,Finance,Payroll Officer
+FirstName,LastName,Department,Title,Type,EndDate
+Dana,Cole,Engineering,Platform Engineer,Staff,
+Ravi,Shah,Engineering,Software Engineer,Staff,
+Mia,Novak,Engineering,QA Engineer,Staff,
+Tom,Berg,IT,Helpdesk Analyst,Staff,
+Sara,Lind,IT,Systems Administrator,Staff,
+Leo,Marsh,Finance,Accountant,Staff,
+Ana,Costa,Finance,Finance Manager,Staff,
+Ben,Ortiz,Finance,Payroll Officer,Staff,
+Ines,Rocha,Sales,Account Executive,Staff,
+Omar,Haddad,Engineering,Contract Developer,Contractor,2027-03-31

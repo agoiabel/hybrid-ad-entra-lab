@@ -1,30 +1,37 @@
 # Lab 3. Groups the AGDLP way:
 # Accounts go into Global groups, Global groups go into Domain Local groups, Permissions go on the Domain Local group.
+# Departments are groups, filled from the Department attribute (not from OUs). Safe to run twice.
 Import-Module ActiveDirectory
 $domain = Get-ADDomain
 $base   = $domain.DistinguishedName
 $nb     = $domain.NetBIOSName
-$path   = "OU=Groups,OU=Kestrel,$base"
+$path   = "OU=Groups,OU=CodeNest,$base"
+$users  = "OU=Users,OU=CodeNest,$base"
 
 $groups = [ordered]@{
     "GG-Engineering"         = "Global"
+    "GG-Sales"               = "Global"
     "GG-Finance"             = "Global"
     "GG-IT"                  = "Global"
     "GG-Helpdesk"            = "Global"
+    "GG-Contractors"         = "Global"
     "DL-FinanceShare-Modify" = "DomainLocal"
 }
 foreach ($name in $groups.Keys) {
-    if (-not (Get-ADGroup -Filter "Name -eq '$name'")) {
+    if (Get-ADGroup -Filter "Name -eq '$name'") { "exists  $name" }
+    else {
         New-ADGroup -Name $name -GroupScope $groups[$name] -GroupCategory Security -Path $path
-        "created  $name ($($groups[$name]))"
+        "created $name ($($groups[$name]))"
     }
 }
 
-# A -> G: people into their department's Global group
-foreach ($dept in "Engineering", "Finance", "IT") {
-    $members = Get-ADUser -SearchBase "OU=$dept,OU=Users,OU=Kestrel,$base" -Filter *
-    if ($members) { Add-ADGroupMember -Identity "GG-$dept" -Members $members }
+# A -> G: people into their department's Global group, by the Department attribute
+foreach ($dept in "Engineering", "Sales", "Finance", "IT") {
+    $members = Get-ADUser -SearchBase $users -Filter "Department -eq '$dept'"
+    if ($members) { Add-ADGroupMember -Identity "GG-$dept" -Members $members; "filled  GG-$dept" }
 }
+$contractors = Get-ADUser -SearchBase "OU=Contractors,$users" -Filter *
+if ($contractors) { Add-ADGroupMember -Identity "GG-Contractors" -Members $contractors }
 Add-ADGroupMember -Identity "GG-Helpdesk" -Members "tom.berg"
 
 # G -> DL: the Global group goes inside the Domain Local group

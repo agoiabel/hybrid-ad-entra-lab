@@ -1,7 +1,7 @@
 # Lab 6. A gMSA (AD owns and rotates the password) next to the old way (a password that never expires).
 Import-Module ActiveDirectory
 $domain = Get-ADDomain
-$path   = "OU=ServiceAccounts,OU=Kestrel,$($domain.DistinguishedName)"
+$path   = "OU=ServiceAccounts,OU=CodeNest,$($domain.DistinguishedName)"
 
 # The KDS root key lets domain controllers generate gMSA passwords.
 # Back-dating it is a single-DC lab shortcut; in production you create it and wait for replication.

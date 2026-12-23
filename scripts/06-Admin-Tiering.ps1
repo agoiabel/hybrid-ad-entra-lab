@@ -7,7 +7,7 @@ $admin  = "adm-t0-$Person"
 if (-not (Get-ADUser -Filter "SamAccountName -eq '$admin'")) {
     $pw = Read-Host -AsSecureString "Password for $admin (20+ characters)"
     New-ADUser -Name $admin -SamAccountName $admin -UserPrincipalName "$admin@$($domain.DNSRoot)" `
-        -Path "OU=Admins,OU=Kestrel,$($domain.DistinguishedName)" -AccountPassword $pw -Enabled $true `
+        -Path "OU=Admins,OU=CodeNest,$($domain.DistinguishedName)" -AccountPassword $pw -Enabled $true `
         -Description "Tier 0 admin account for $Person. Admin work only: no email, no browsing."
 }
 Set-ADUser $admin -AccountNotDelegated $true

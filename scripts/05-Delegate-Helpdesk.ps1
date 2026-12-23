@@ -1,7 +1,7 @@
 # Lab 4. Helpdesk can reset passwords and unlock staff accounts (OU=Users) and nothing else.
 Import-Module ActiveDirectory
 $domain = Get-ADDomain
-$ou     = "OU=Users,OU=Kestrel,$($domain.DistinguishedName)"
+$ou     = "OU=Users,OU=CodeNest,$($domain.DistinguishedName)"
 $who    = "$($domain.NetBIOSName)\GG-Helpdesk"
 
 dsacls $ou /I:S /G "${who}:CA;Reset Password;user" | Out-Null   # the Reset Password right
