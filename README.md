@@ -12,9 +12,9 @@ This project rebuilds the directory on purpose: access follows groups, admin rig
 
 ## Architecture
 
-![Architecture: DC01 on an Azure VNet reached through Bastion, hosting corp.agoiabel.com; PowerShell scripts build it; Entra ID Cloud Sync syncs Users and Groups](docs/architecture.svg)
+![Architecture: DC01 on an Azure VNet reached through Bastion, hosting corp.agoiabel.com with OU=CodeNest; Users and Groups sync to Entra ID with Cloud Sync, while Admins, ServiceAccounts and Disabled stay in AD; PowerShell scripts in Git build it](docs/architecture.svg)
 
-> The diagram and screenshots were captured during an earlier build under the name Kestrel (`OU=Kestrel`, NetBIOS `KESTREL`). The scripts now build CodeNest.
+> The screenshots were captured during an earlier build under the name Kestrel (`OU=Kestrel`, NetBIOS `KESTREL`). The scripts now build CodeNest.
 
 | Decision | Choice | Why |
 |---|---|---|
