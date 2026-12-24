@@ -66,7 +66,7 @@
   <text class="m" x="292" y="454">└ Disabled</text><text class="out" x="520" y="454">STAYS IN AD</text>
 
   <text class="s" x="290" y="490">UPN suffixes: codenest.agoiabel.com (routable)</text>
-  <text class="s" x="290" y="508">and codenest.local (the deliberate trap)</text>
+  <text class="s" x="290" y="508">and codenest.local (non-routable test case)</text>
   <text class="s" x="290" y="534">GG-Helpdesk: reset password + unlock in</text>
   <text class="s" x="290" y="552">OU=Users only</text>
 
@@ -77,7 +77,7 @@
   <text class="m" x="716" y="166">codenest.agoiabel.com</text>
   <text class="s" x="716" y="190">Cloud Sync agent on DC01</text>
   <text class="s" x="716" y="208">Scope: Users + Groups only</text>
-  <text class="lg" x="716" y="232">Next phase (Labs 7–11)</text>
+  <text class="lg" x="716" y="232">Phase 2: next</text>
 
   <rect class="box" x="700" y="300" width="220" height="110" rx="10"/>
   <text class="t" x="716" y="328">Domain policy</text>

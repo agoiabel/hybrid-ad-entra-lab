@@ -4,7 +4,7 @@ CodeNest, about ten staff in Engineering, IT, Finance and Sales plus one contrac
 
 Full write-up: **[agoiabel.com/projects/hybrid-identity](https://agoiabel.com/projects/hybrid-identity/)**
 
-**Status:** Labs 1–5 (design, Azure, domain controller, directory, least privilege, policy) are built. Labs 7–11 (the connection to Entra ID) are next.
+**Status:** Phase 1 (design, Azure, domain controller, directory, least privilege, policy) is complete. Phase 2, the connection to Entra ID, is next.
 
 ## Why the AD design matters for Entra ID
 
@@ -26,10 +26,10 @@ Synchronising a directory copies its decisions into the cloud. Each AD decision 
 |---|---|---|
 | Sync scope | `OU=Users` and `OU=Groups` only | Decided before building; the OU tree is designed around it |
 | OU design | `CodeNest › Users (Staff, Contractors) · Computers (Laptops, Shared) · Groups · Admins · ServiceAccounts · Disabled` | Anything that must stay on-premises sits in a sibling OU, so it can't sync by accident |
-| Host | Windows Server VM DC01 in Sweden Central, VNet 172.16.0.0/16, IP 172.16.0.4 | One domain controller for the lab |
+| Host | Windows Server VM DC01 in Sweden Central, VNet 172.16.0.0/16, IP 172.16.0.4 | Single domain controller; production would run two |
 | Access | Azure Bastion, no public RDP port | Administration without exposing 3389 |
 | DNS | VNet uses DC01; DC01 forwards internet lookups to Azure DNS | Internal names and Microsoft's sign-in endpoints must both resolve |
-| UPN suffixes | `codenest.agoiabel.com` (routable), `codenest.local` (deliberate trap) | Cloud sign-in names match; the trap reproduces the classic sync failure in Lab 10 |
+| UPN suffixes | `codenest.agoiabel.com` (routable), `codenest.local` (non-routable test case) | Cloud sign-in names match; the non-routable suffix tests the UPN mismatch failure in Phase 2 |
 | Groups | AGDLP: role groups `GG-*` → `DL-FinanceShare-Modify` → Finance share | Permissions name one group, never people |
 | Helpdesk | `GG-Helpdesk`: reset password and unlock, in `OU=Users` only | No Domain Admin rights for password resets |
 | Admins | Separate Tier 0 account per admin, outside sync scope, internal UPN, not delegable, Protected Users | Admin identities never reach the cloud |
@@ -37,7 +37,7 @@ Synchronising a directory copies its decisions into the cloud. Each AD decision 
 
 ## What is built
 
-| Lab | What | Evidence |
+| Step | What | Evidence |
 |---|---|---|
 | 1 | Design on paper: OU tree, sync scope, naming rules, group model, admin tiers | |
 | 2 | Resource group, VNet, DC01 in Sweden Central, Bastion, budget alert, auto-shutdown | [quota incident](docs/img/quota-refused.png) |
@@ -46,7 +46,7 @@ Synchronising a directory copies its decisions into the cloud. Each AD decision 
 | 5 | Helpdesk delegation (checked with `dsacls`), Tier 0 account `adm-t0-sara.lind`; tested: helpdesk can reset a staff password and is refused on the Tier 0 account | |
 | 5 | Domain password policy: 14 characters, history 24, lockout after 5 attempts for 15 minutes; Laptops GPO with a 10-minute screen lock to show precedence | [password policy](docs/img/password-policy.png) |
 
-Labs 1–5 were built by hand, to learn each step. `scripts/` holds PowerShell versions of the same steps for a repeatable rebuild. `07` (gMSA) and `08` (fine-grained password policy) cover work that is parked for now.
+Phase 1 was built in the AD management consoles. `scripts/` holds a PowerShell version of each step for a repeatable rebuild; `07` (gMSA) and `08` (fine-grained password policy) cover work outside this phase.
 
 ## Results
 
@@ -59,20 +59,20 @@ Labs 1–5 were built by hand, to learn each step. `scripts/` holds PowerShell v
 - [x] Tier 0 admin account outside sync scope, not delegable, in Protected Users
 - [ ] `codenest.agoiabel.com` verified in Entra ID
 - [ ] Users and groups synced; admin and service accounts confirmed absent from Entra ID
-- [ ] `codenest.local` sign-in name problem reproduced and fixed
+- [ ] UPN mismatch on `codenest.local` shown and corrected
 - [ ] Joiner, mover and leaver followed through to Entra ID
 
-## Next: Labs 7–11
+## Next: Phase 2, the connection to Entra ID
 
-1. **Lab 7:** verify `codenest.agoiabel.com` as a custom domain in Entra ID.
-2. **Lab 8:** install the Entra Cloud Sync agent on DC01 and scope it to `OU=Users` and `OU=Groups` only.
-3. **Lab 9:** sync, then confirm the users and groups in Entra ID, and that admins and service accounts did not sync.
-4. **Lab 10:** the `codenest.local` UPN trap: watch a user land with the wrong sign-in name, then fix it.
-5. **Lab 11:** joiner, mover and leaver: a new hire, a department move and a leaver in AD, each followed through to Entra ID; then teardown.
+1. **Verify** `codenest.agoiabel.com` as a custom domain in Entra ID.
+2. **Install** the Entra Cloud Sync agent on DC01 and scope it to `OU=Users` and `OU=Groups` only.
+3. **Sync**, then confirm the users and groups in Entra ID, and that admins and service accounts did not sync.
+4. **UPN mismatch:** show how a user on the non-routable `codenest.local` suffix arrives with the wrong cloud sign-in name, and correct it.
+5. **Joiner, mover and leaver:** a new hire, a department move and a leaver in AD, each followed through to Entra ID.
 
-## Parked on purpose
+## Outside this phase
 
-Group managed service accounts, fine-grained password policies, and deeper Kerberos and LDAP work. Useful, but not on the critical path to hybrid identity.
+Group managed service accounts, fine-grained password policies, and Kerberos and LDAP hardening. They don't change what synchronises to Entra ID, so they follow later.
 
 ## Incidents and fixes
 
