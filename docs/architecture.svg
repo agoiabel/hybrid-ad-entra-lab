@@ -1,141 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" font-family="Inter, Helvetica, Arial, sans-serif">
-  <title>CodeNest hybrid identity architecture</title>
-  <desc>DC01 on an Azure VNet reached through Bastion, hosting corp.agoiabel.com with OU=CodeNest. Users and Groups sync to Microsoft Entra ID with Cloud Sync and password hash sync; Admins, ServiceAccounts and Disabled stay in AD. PowerShell scripts in Git build and rebuild the domain.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" font-family="Inter, Helvetica, Arial, sans-serif">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475467"/></marker>
-    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6e6e"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6e6e"/></marker>
     <style>
       .zone{fill:#f8fafc;stroke:#d0d5dd;stroke-width:1.5;stroke-dasharray:5 4}
       .box{fill:#fff;stroke:#d0d5dd;stroke-width:1.5}
-      .hub{fill:#e6f2f1;stroke:#0f6e6e;stroke-width:2}
-      .cloud{fill:#eef4ff;stroke:#3b5bdb;stroke-width:2}
+      .hub{fill:#fff;stroke:#0f6e6e;stroke-width:2}
+      .scope{fill:#e6f2f1;stroke:none}
+      .next{fill:#fff;stroke:#0f6e6e;stroke-width:1.8;stroke-dasharray:6 4}
       .t{font-size:15px;font-weight:700;fill:#14181f}
-      .z{font-size:12px;font-weight:700;fill:#5b6472;letter-spacing:.5px}
+      .z{font-size:11.5px;font-weight:700;fill:#5b6472;letter-spacing:.5px}
       .s{font-size:12px;fill:#5b6472}
-      .m{font-size:12px;fill:#344054;font-family:ui-monospace, Menlo, monospace}
-      .mb{font-size:12px;font-weight:700;fill:#14181f;font-family:ui-monospace, Menlo, monospace}
+      .m{font-size:12.5px;fill:#14181f;font-family:ui-monospace, Menlo, monospace}
       .l{font-size:12px;fill:#344054}
-      .lb{font-size:12px;font-weight:700;fill:#0f6e6e}
-      .ps{fill:#0f6e6e}
-      .pst{font-size:11px;font-weight:700;fill:#ffffff}
-      .pk{fill:#ffffff;stroke:#98a2b3;stroke-width:1.2}
-      .pkt{font-size:11px;fill:#5b6472}
+      .in{font-size:11px;font-weight:700;fill:#0f6e6e}
+      .out{font-size:11px;font-weight:700;fill:#98a2b3}
+      .tg{font-size:15px;font-weight:700;fill:#0f6e6e}
+      .lg{font-size:12px;fill:#0f6e6e;font-weight:600}
       .ln{stroke:#475467;stroke-width:1.6;fill:none}
-      .sy{stroke:#0f6e6e;stroke-width:2.2;fill:none}
+      .lng{stroke:#0f6e6e;stroke-width:1.8;fill:none;stroke-dasharray:6 4}
     </style>
   </defs>
-  <rect width="1000" height="620" fill="#ffffff"/>
+  <rect width="940" height="600" fill="#ffffff"/>
 
   <!-- Azure zone -->
-  <rect class="zone" x="20" y="20" width="680" height="464" rx="12"/>
-  <text class="z" x="38" y="46">MICROSOFT AZURE · VNET 172.16.0.0/24 · NO INBOUND PORTS</text>
+  <rect class="zone" x="20" y="20" width="640" height="560" rx="12"/>
+  <text class="z" x="38" y="46">MICROSOFT AZURE · SWEDEN CENTRAL · VNET 172.16.0.0/16 · NO PUBLIC RDP</text>
 
-  <!-- Bastion -->
-  <rect class="box" x="40" y="70" width="200" height="76" rx="10"/>
-  <text class="t" x="56" y="98">Azure Bastion</text>
-  <text class="s" x="56" y="118">RDP in the browser,</text>
-  <text class="s" x="56" y="135">no public port 3389</text>
+  <rect class="box" x="40" y="66" width="200" height="74" rx="10"/>
+  <text class="t" x="56" y="94">Azure Bastion</text>
+  <text class="s" x="56" y="116">RDP in the browser only</text>
 
-  <!-- DC01 -->
-  <rect class="box" x="40" y="190" width="200" height="182" rx="10"/>
-  <text class="t" x="56" y="218">DC01</text>
-  <text class="s" x="56" y="240">Windows Server 2022</text>
-  <text class="s" x="56" y="258">AD DS + DNS · 172.16.0.4</text>
+  <rect class="box" x="40" y="186" width="200" height="176" rx="10"/>
+  <text class="t" x="56" y="214">DC01</text>
+  <text class="s" x="56" y="236">Windows Server · 172.16.0.4</text>
+  <text class="s" x="56" y="256">AD DS + integrated DNS</text>
   <text class="m" x="56" y="284">corp.agoiabel.com</text>
-  <text class="s" x="56" y="302">NetBIOS: CODENEST</text>
-  <line x1="56" y1="318" x2="224" y2="318" stroke="#e4e7ec"/>
-  <text class="lb" x="56" y="340">Cloud Sync agent</text>
-  <text class="s" x="56" y="358">outbound HTTPS only</text>
+  <text class="s" x="56" y="304">NetBIOS: CODENEST</text>
+  <text class="s" x="56" y="330">VNet DNS → DC01</text>
+  <text class="s" x="56" y="348">Forwarder → Azure DNS</text>
 
-  <!-- Helpdesk -->
-  <rect class="box" x="40" y="396" width="200" height="72" rx="10"/>
-  <text class="t" x="56" y="422">Helpdesk</text>
-  <text class="s" x="56" y="442">GG-Helpdesk: reset password</text>
-  <text class="s" x="56" y="459">and unlock, in OU=Users only</text>
+  <rect class="box" x="40" y="400" width="200" height="74" rx="10"/>
+  <text class="t" x="56" y="428">Cost controls</text>
+  <text class="s" x="56" y="450">€5 budget alert · shutdown 19:00</text>
 
-  <!-- OU hub -->
-  <rect class="hub" x="270" y="70" width="410" height="392" rx="12"/>
-  <text class="t" x="290" y="100">OU=CodeNest</text>
+  <!-- OU tree -->
+  <rect class="hub" x="270" y="66" width="370" height="494" rx="12"/>
+  <text class="t" x="290" y="94">OU=CodeNest</text>
 
-  <text class="mb" x="290" y="130">├ Users</text>
-  <rect class="ps" x="594" y="116" width="72" height="20" rx="10"/><text class="pst" x="630" y="130" text-anchor="middle">syncs</text>
-  <text class="m" x="290" y="152">│  ├ Staff</text>
-  <text class="s" x="440" y="152">employees</text>
-  <text class="m" x="290" y="174">│  └ Contractors</text>
-  <text class="s" x="440" y="174">expire on their end date</text>
+  <rect class="scope" x="282" y="106" width="346" height="150" rx="6"/>
+  <text class="m" x="292" y="128">├ Users</text><text class="in" x="540" y="128">SYNCS</text>
+  <text class="m" x="292" y="150">│ ├ Staff</text><text class="s" x="400" y="150">employees</text>
+  <text class="m" x="292" y="172">│ └ Contractors</text><text class="s" x="430" y="172">account expiry date</text>
+  <text class="m" x="292" y="200">├ Groups</text><text class="in" x="540" y="200">SYNCS</text>
+  <text class="s" x="310" y="220">GG-* role groups → DL-* resource</text>
+  <text class="s" x="310" y="238">groups (AGDLP)</text>
 
-  <text class="mb" x="290" y="204">├ Groups</text>
-  <rect class="ps" x="594" y="190" width="72" height="20" rx="10"/><text class="pst" x="630" y="204" text-anchor="middle">syncs</text>
-  <text class="s" x="320" y="224">GG-* by Department · DL-* for permissions (AGDLP)</text>
+  <text class="m" x="292" y="282">├ Computers</text><text class="out" x="520" y="282">STAYS IN AD</text>
+  <text class="m" x="292" y="304">│ ├ Laptops</text><text class="s" x="410" y="304">10-min screen lock GPO</text>
+  <text class="m" x="292" y="326">│ └ Shared</text>
+  <text class="m" x="292" y="356">├ Admins</text><text class="out" x="520" y="356">STAYS IN AD</text>
+  <text class="s" x="310" y="376">adm-t0-* Tier 0, Protected Users,</text>
+  <text class="s" x="310" y="394">not delegable, internal UPN</text>
+  <text class="m" x="292" y="424">├ ServiceAccounts</text><text class="out" x="520" y="424">STAYS IN AD</text>
+  <text class="m" x="292" y="454">└ Disabled</text><text class="out" x="520" y="454">STAYS IN AD</text>
 
-  <text class="m" x="290" y="254">├ Computers</text>
-  <text class="m" x="290" y="276">│  ├ Laptops</text>
-  <text class="s" x="440" y="276">new PCs land here</text>
-  <text class="m" x="290" y="298">│  └ Shared</text>
-  <text class="s" x="440" y="298">front-desk PCs</text>
+  <text class="s" x="290" y="490">UPN suffixes: codenest.agoiabel.com (routable)</text>
+  <text class="s" x="290" y="508">and codenest.local (the deliberate trap)</text>
+  <text class="s" x="290" y="534">GG-Helpdesk: reset password + unlock in</text>
+  <text class="s" x="290" y="552">OU=Users only</text>
 
-  <text class="m" x="290" y="328">├ Admins</text>
-  <rect class="pk" x="590" y="314" width="80" height="20" rx="10"/><text class="pkt" x="630" y="328" text-anchor="middle">stays in AD</text>
-  <text class="s" x="320" y="348">adm-t0-* Tier 0 accounts, Protected Users</text>
+  <!-- Entra -->
+  <rect class="next" x="700" y="96" width="220" height="150" rx="12"/>
+  <text class="tg" x="716" y="124">Microsoft Entra ID</text>
+  <text class="s" x="716" y="148">Verified domain:</text>
+  <text class="m" x="716" y="166">codenest.agoiabel.com</text>
+  <text class="s" x="716" y="190">Cloud Sync agent on DC01</text>
+  <text class="s" x="716" y="208">Scope: Users + Groups only</text>
+  <text class="lg" x="716" y="232">Next phase (Labs 7–11)</text>
 
-  <text class="m" x="290" y="378">├ ServiceAccounts</text>
-  <rect class="pk" x="590" y="364" width="80" height="20" rx="10"/><text class="pkt" x="630" y="378" text-anchor="middle">stays in AD</text>
-  <text class="s" x="320" y="398">gMSA gmsa-report · svc-legacy-backup</text>
+  <rect class="box" x="700" y="300" width="220" height="110" rx="10"/>
+  <text class="t" x="716" y="328">Domain policy</text>
+  <text class="s" x="716" y="350">14-character minimum</text>
+  <text class="s" x="716" y="368">history 24</text>
+  <text class="s" x="716" y="386">lockout: 5 attempts, 15 min</text>
 
-  <text class="m" x="290" y="428">└ Disabled</text>
-  <rect class="pk" x="590" y="414" width="80" height="20" rx="10"/><text class="pkt" x="630" y="428" text-anchor="middle">stays in AD</text>
-  <text class="s" x="440" y="428">leavers</text>
-
-  <!-- Entra ID -->
-  <rect class="cloud" x="730" y="70" width="250" height="132" rx="12"/>
-  <text class="t" x="746" y="98">Microsoft Entra ID</text>
-  <text class="m" x="746" y="120">codenest.agoiabel.com</text>
-  <text class="s" x="746" y="142">Staff, contractors and groups</text>
-  <text class="s" x="746" y="160">Same password as AD (PHS)</text>
-  <text class="s" x="746" y="178">Disabled in AD → blocked</text>
-  <text class="s" x="746" y="194">in Entra within minutes</text>
-
-  <!-- Policies -->
-  <rect class="box" x="730" y="226" width="250" height="164" rx="10"/>
-  <text class="t" x="746" y="254">Policies</text>
-  <text class="s" x="746" y="276">Domain: 14 characters,</text>
-  <text class="s" x="746" y="292">lockout after 5 attempts</text>
-  <text class="s" x="746" y="314">Tier 0 PSO: 20 characters,</text>
-  <text class="s" x="746" y="330">lockout after 3</text>
-  <text class="s" x="746" y="352">GPO idle lock: 15 min baseline,</text>
-  <text class="s" x="746" y="368">10 laptops, 5 shared + loopback</text>
-
-  <!-- Finance share -->
-  <rect class="box" x="730" y="414" width="250" height="94" rx="10"/>
-  <text class="t" x="746" y="442">Finance share</text>
-  <text class="s" x="746" y="462">Modify for one group only:</text>
-  <text class="m" x="746" y="482">DL-FinanceShare-Modify</text>
-  <text class="s" x="746" y="498">which contains GG-Finance</text>
-
-  <!-- Scripts -->
-  <rect class="box" x="270" y="520" width="410" height="80" rx="10"/>
-  <text class="t" x="290" y="548">PowerShell scripts in Git</text>
-  <text class="s" x="290" y="568">01–10: forest, OUs, users, groups, helpdesk, Tier 0,</text>
-  <text class="s" x="290" y="586">policies, GPOs, gMSA, reports · jml/: mover and leaver</text>
-
-  <!-- Legend -->
-  <rect class="ps" x="730" y="540" width="72" height="20" rx="10"/><text class="pst" x="766" y="554" text-anchor="middle">syncs</text>
-  <text class="s" x="812" y="554">in Cloud Sync scope</text>
-  <rect class="pk" x="726" y="572" width="80" height="20" rx="10"/><text class="pkt" x="766" y="586" text-anchor="middle">stays in AD</text>
-  <text class="s" x="812" y="586">never leaves AD</text>
+  <rect class="box" x="700" y="440" width="220" height="110" rx="10"/>
+  <text class="t" x="716" y="468">Finance share</text>
+  <text class="s" x="716" y="490">Permission on one group:</text>
+  <text class="m" x="716" y="508">DL-FinanceShare-Modify</text>
+  <text class="s" x="716" y="528">which contains GG-Finance</text>
 
   <!-- arrows -->
-  <path class="ln" d="M140 146 L140 190" marker-end="url(#a)"/>
-  <text class="l" x="148" y="173">admin RDP</text>
-
-  <path class="ln" d="M240 281 L270 281" marker-end="url(#a)"/>
-
-  <path class="sy" d="M680 150 L730 150" marker-end="url(#b)"/>
-  <text class="lb" x="684" y="168">sync</text>
-
-  <path class="ln" d="M680 308 L730 308" marker-end="url(#a)"/>
-  <path class="ln" d="M680 450 L730 450" marker-end="url(#a)"/>
-
-  <path class="ln" d="M475 520 L475 462" marker-end="url(#a)"/>
-  <text class="l" x="483" y="500">build / rebuild</text>
+  <path class="ln" d="M140 140 L140 186" marker-end="url(#a)"/>
+  <text class="l" x="148" y="168">admin RDP</text>
+  <path class="ln" d="M240 274 L270 274" marker-end="url(#a)"/>
+  <path class="lng" d="M628 180 L700 180" marker-end="url(#g)"/>
+  <text class="lg" x="640" y="170">sync</text>
+  <path class="ln" d="M640 355 L700 355" marker-end="url(#a)"/>
+  <path class="ln" d="M640 495 L700 495" marker-end="url(#a)"/>
 </svg>

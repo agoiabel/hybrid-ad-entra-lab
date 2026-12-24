@@ -1,94 +1,102 @@
-# Hybrid identity lab: on-prem AD synced to Entra (CodeNest)
+# Hybrid identity: Active Directory designed for Microsoft Entra ID
 
-A one-DC Active Directory domain for CodeNest (`corp.agoiabel.com`, NetBIOS `CODENEST`), designed and built entirely from PowerShell on an Azure VM, then synced to Microsoft Entra ID with Cloud Sync and password hash sync. It has an OU structure ready for sync, AGDLP groups, a Tier 0 admin model, fine-grained password policies, OU-linked GPOs and group managed service accounts.
+CodeNest, about ten staff in Engineering, IT, Finance and Sales plus one contractor, runs a traditional Active Directory and is moving to Microsoft Entra ID without breaking anyone's sign-in. This repository holds the AD side, built on an Azure VM, where every design decision is made for what should and shouldn't reach the cloud, and the Entra Cloud Sync phase that follows.
 
 Full write-up: **[agoiabel.com/projects/hybrid-identity](https://agoiabel.com/projects/hybrid-identity/)**
 
-## Problem
+**Status:** Labs 1–5 (design, Azure, domain controller, directory, least privilege, policy) are built. Labs 7–11 (the connection to Entra ID) are next.
 
-CodeNest kept separate accounts in Active Directory and in the cloud, so staff had two passwords, and leavers disabled on-premises stayed active in Microsoft 365. Helpdesk staff were Domain Admins, only so they could reset passwords. Synchronising a directory like that to Entra ID would copy its problems into the cloud.
+## Why the AD design matters for Entra ID
 
-This project rebuilds the directory on purpose: access follows groups, admin rights are separated from day-to-day accounts, services stop relying on hand-set passwords, and the whole build can be repeated from this repository. Then the directory is synced to Entra ID.
+Synchronising a directory copies its decisions into the cloud. Each AD decision here exists because of what it puts in Entra ID:
+
+| AD decision | What it decides in Entra ID |
+|---|---|
+| OU design | **Sync scope.** Where an account lives decides whether it becomes a cloud identity. |
+| UPN suffix | **Sign-in name.** A routable, verified suffix means `dana.cole@codenest.agoiabel.com`; without one, users land as `@tenant.onmicrosoft.com`. |
+| Admin tiering | **Cloud attack surface.** On-premises admin accounts never sync, so a cloud compromise can't reach the domain, and the reverse. |
+| Groups | **Cloud access.** Synced groups drive app assignments and licensing. |
+| DNS | **Whether sync works at all.** Hybrid sync fails quietly when the domain controller can't resolve Microsoft's endpoints. |
 
 ## Architecture
 
-![Architecture: DC01 on an Azure VNet reached through Bastion, hosting corp.agoiabel.com with OU=CodeNest; Users and Groups sync to Entra ID with Cloud Sync, while Admins, ServiceAccounts and Disabled stay in AD; PowerShell scripts in Git build it](docs/architecture.svg)
-
-> The screenshots were captured during an earlier build under the name Kestrel (`OU=Kestrel`, NetBIOS `KESTREL`). The scripts now build CodeNest.
+![DC01 on an Azure VNet reached through Bastion, hosting corp.agoiabel.com; OU=CodeNest with Users and Groups in the sync scope and Computers, Admins, ServiceAccounts and Disabled staying in AD; Entra ID with Cloud Sync as the next phase](docs/architecture.svg)
 
 | Decision | Choice | Why |
 |---|---|---|
-| Host | Windows Server 2022 VM on Azure, static IP 172.16.0.4, VNet DNS pointed at it | A domain controller must be the DNS server its clients use |
-| Access | Azure Bastion, no inbound ports | RDP without exposing 3389 to the internet |
-| OU design | `CodeNest › Users (Staff, Contractors) · Computers (Laptops, Shared) · Groups · Admins · ServiceAccounts · Disabled` | OUs follow lifecycle and policy: staff and contractors expire differently, laptops and shared PCs get different rules |
-| Departments | Groups (`GG-Engineering`, `GG-Sales`, `GG-Finance`, `GG-IT`), filled from the Department attribute | A department move is a group change, not an OU move |
-| Groups | AGDLP: `GG-Finance` → `DL-FinanceShare-Modify` → Modify on the Finance share | Permissions name one Domain Local group, never people |
-| Admins | Separate `adm-t0-*` account per admin, in Protected Users, not delegable | Admin credentials never used for email or browsing |
-| Admin passwords | Fine-grained password policy for Domain Admins | Stronger rules for admins without forcing them on every user |
-| Computer policy | Baseline GPO on `Computers`, stricter GPOs on `Laptops` and `Shared` | The GPO linked closest to the computer wins |
-| Service accounts | Group managed service accounts | AD generates and rotates the password; nobody knows it |
-| Sign-in name | UPN suffix `codenest.agoiabel.com` | A domain Entra ID can verify |
-| Sync | Microsoft Entra Cloud Sync with password hash sync, scoped to `OU=Users` and `OU=Groups` only | Admin accounts, service accounts and leavers never leave AD |
+| Sync scope | `OU=Users` and `OU=Groups` only | Decided before building; the OU tree is designed around it |
+| OU design | `CodeNest › Users (Staff, Contractors) · Computers (Laptops, Shared) · Groups · Admins · ServiceAccounts · Disabled` | Anything that must stay on-premises sits in a sibling OU, so it can't sync by accident |
+| Host | Windows Server VM DC01 in Sweden Central, VNet 172.16.0.0/16, IP 172.16.0.4 | One domain controller for the lab |
+| Access | Azure Bastion, no public RDP port | Administration without exposing 3389 |
+| DNS | VNet uses DC01; DC01 forwards internet lookups to Azure DNS | Internal names and Microsoft's sign-in endpoints must both resolve |
+| UPN suffixes | `codenest.agoiabel.com` (routable), `codenest.local` (deliberate trap) | Cloud sign-in names match; the trap reproduces the classic sync failure in Lab 10 |
+| Groups | AGDLP: role groups `GG-*` → `DL-FinanceShare-Modify` → Finance share | Permissions name one group, never people |
+| Helpdesk | `GG-Helpdesk`: reset password and unlock, in `OU=Users` only | No Domain Admin rights for password resets |
+| Admins | Separate Tier 0 account per admin, outside sync scope, internal UPN, not delegable, Protected Users | Admin identities never reach the cloud |
+| Cost | €5 budget alert, auto-shutdown at 19:00 | |
 
 ## What is built
 
-| Step | Script | What it does | Evidence |
-|---|---|---|---|
-| 1 | `01-Install-ADDS.ps1` | AD DS and DNS; new forest `corp.agoiabel.com` (NetBIOS `CODENEST`) | [domain](docs/img/domain-ready.png) · [roles](docs/img/server-manager-roles.png) |
-| 2 | `02-New-OUs.ps1` | `OU=CodeNest` tree and UPN suffixes | [OU tree](docs/img/ou-structure.png) |
-| 3 | `03-Import-Users.ps1` | People from `data/users.csv`: staff into `Users\Staff`, contractors into `Users\Contractors` with an expiry date; skips existing users, so it is also the joiner script | [users and groups](docs/img/import-users-groups.png) |
-| 3 | `04-New-Groups.ps1` | Department, Helpdesk and Contractors Global groups, the Domain Local group, nesting, and the Finance share permissioned through `DL-FinanceShare-Modify` | [share permissions](docs/img/agdlp-share-permissions.png) |
-| 4 | `05-Delegate-Helpdesk.ps1` | `GG-Helpdesk` can reset passwords and unlock accounts in `OU=Users`, and nothing else | |
-| 4 | `06-Admin-Tiering.ps1` | Tier 0 account `adm-t0-sara.lind` in Domain Admins and Protected Users; day-to-day account keeps no admin rights | [tiering](docs/img/admin-tiering.png) |
-| 5 | Default Domain Policy (GPMC) | 14-character passwords; lockout after 5 attempts for 15 minutes | [lockout policy](docs/img/lockout-policy.png) |
-| 5 | `08-Set-AdminPasswordPolicy.ps1` | Fine-grained policy for Domain Admins: 20 characters, 24 remembered, lockout after 3; GPO report to `reports/` | [resultant policy](docs/img/admin-password-policy.png) |
-| 5 | `08b-New-GPOs.ps1` | New computers land in `Laptops`; idle lock after 15 minutes (baseline), 10 (laptops), 5 (shared PCs, with loopback and no Control Panel) | |
-| 6 | `07-New-ServiceAccounts.ps1` | gMSA `gmsa-report` for DC01 (30-day rotation), next to a legacy never-expiring account for contrast | [gMSA](docs/img/gmsa.png) |
-| 7 | Cloud Sync (Entra portal) | Agent, scope `OU=Users` and `OU=Groups`, password hash sync | |
-| 8 | `jml/Invoke-Mover.ps1`, `jml/Invoke-Leaver.ps1` | Mover and leaver, checked end to end in Entra ID | |
-| 9 | `09-Get-StaleAccounts.ps1`, `10-Get-AuditEvents.ps1` | Stale-account and security-event reports | |
+| Lab | What | Evidence |
+|---|---|---|
+| 1 | Design on paper: OU tree, sync scope, naming rules, group model, admin tiers | |
+| 2 | Resource group, VNet, DC01 in Sweden Central, Bastion, budget alert, auto-shutdown | [quota incident](docs/img/quota-refused.png) |
+| 3 | Forest `corp.agoiabel.com` (NetBIOS `CODENEST`) with integrated DNS; VNet DNS → DC01; forwarder to Azure DNS | [roles](docs/img/server-manager.png) · [ipconfig](docs/img/dc-ipconfig.png) · [DNS resolution](docs/img/dns-resolution.png) |
+| 4 | OU tree, both UPN suffixes, 10 users with department, title and manager, contractor with an expiry date, AGDLP groups and the Finance share | [staff user](docs/img/new-user-staff.png) · [contractor](docs/img/new-user-contractor.png) · [copied user](docs/img/copy-user-template.png) |
+| 5 | Helpdesk delegation (checked with `dsacls`), Tier 0 account `adm-t0-sara.lind`; tested: helpdesk can reset a staff password and is refused on the Tier 0 account | |
+| 5 | Domain password policy: 14 characters, history 24, lockout after 5 attempts for 15 minutes; Laptops GPO with a 10-minute screen lock to show precedence | [password policy](docs/img/password-policy.png) |
+
+Labs 1–5 were built by hand, to learn each step. `scripts/` holds PowerShell versions of the same steps for a repeatable rebuild. `07` (gMSA) and `08` (fine-grained password policy) cover work that is parked for now.
 
 ## Results
 
-- [x] Domain built from the scripts in this repository
-- [x] Staff, contractor, admin and service accounts in separate OUs
+- [x] Sync scope designed before building: only `Users` and `Groups`
+- [x] Admin, service, computer and disabled accounts in sibling OUs outside the scope
+- [x] Routable UPN suffix on every user who will sync
+- [x] Internal and Microsoft sign-in names both resolve from the domain controller
 - [x] Share access granted to one Domain Local group, never to people
-- [x] Admin work on a separate Tier 0 account in Protected Users
-- [x] Stricter password policy for admins than for staff
-- [x] Service account with a password AD owns and rotates
-- [ ] AD password works in Entra ID (password hash sync)
-- [ ] Leaver disabled in AD is blocked in Entra ID within minutes
-- [ ] Helpdesk can reset passwords and nothing else
-- [ ] Stale-account report from one command
+- [x] Helpdesk can reset passwords and unlock staff accounts, and nothing else
+- [x] Tier 0 admin account outside sync scope, not delegable, in Protected Users
+- [ ] `codenest.agoiabel.com` verified in Entra ID
+- [ ] Users and groups synced; admin and service accounts confirmed absent from Entra ID
+- [ ] `codenest.local` sign-in name problem reproduced and fixed
+- [ ] Joiner, mover and leaver followed through to Entra ID
+
+## Next: Labs 7–11
+
+1. **Lab 7:** verify `codenest.agoiabel.com` as a custom domain in Entra ID.
+2. **Lab 8:** install the Entra Cloud Sync agent on DC01 and scope it to `OU=Users` and `OU=Groups` only.
+3. **Lab 9:** sync, then confirm the users and groups in Entra ID, and that admins and service accounts did not sync.
+4. **Lab 10:** the `codenest.local` UPN trap: watch a user land with the wrong sign-in name, then fix it.
+5. **Lab 11:** joiner, mover and leaver: a new hire, a department move and a leaver in AD, each followed through to Entra ID; then teardown.
+
+## Parked on purpose
+
+Group managed service accounts, fine-grained password policies, and deeper Kerberos and LDAP work. Useful, but not on the critical path to hybrid identity.
+
+## Incidents and fixes
+
+| Symptom | Root cause | Fix |
+|---|---|---|
+| The VM size couldn't be deployed in the first region tried | No B-series (Bsv2) vCPU quota in Australia East, and the increase request was refused | Built in Sweden Central instead |
 
 ## In production I would
 
 - Run at least two domain controllers, in different availability zones.
-- Remove the build account (`kadmin`) from Domain Admins, keep the group otherwise empty, and grant admin rights just in time.
+- Remove the build account from Domain Admins, keep the group otherwise empty, and grant admin rights just in time.
 - Do Tier 0 admin work only from dedicated admin workstations.
-- Create the KDS root key and wait for replication, instead of back-dating it as a single-DC shortcut.
-- Use LDAPS for anything that binds to the directory, and forward the security log to a SIEM.
-- Define the VM and network as code alongside these scripts.
+- Use group managed service accounts for every service, and a fine-grained password policy for admins.
+- Forward the security log to a SIEM, and define the VM and network as code.
 
-## Rebuild
-
-Build order: design on paper → server (portal) → `01` promote → `02` OUs → `03` users → `04` groups → `05` helpdesk → `06` Tier 0 → `08` password policies → `08b` GPOs → `07` service accounts → Cloud Sync (portal) → `jml/` → `09` → `10`.
-
-1. Azure: a Windows Server 2022 VM with a static private IP (172.16.0.4) and Azure Bastion; no inbound rules.
-2. Run `scripts/01-Install-ADDS.ps1`. After the restart, set the VNet DNS server to 172.16.0.4.
-3. Run `02` to `06`.
-4. Set the domain password and lockout policy in the Default Domain Policy (GPMC), then run `08` and `08b`.
-5. Run `07`.
-6. Entra: verify `codenest.agoiabel.com`, install the Cloud Sync agent, and configure the scope and password hash sync.
-7. Run the `jml/` scripts, then `09` and `10`.
-
-Every script is safe to run twice: existing objects are skipped. Every password is prompted at run time. None are stored in this repository.
-
-To run a script on the server:
+## Rebuild with the scripts
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass -Force
 Get-ChildItem C:\Lab -Recurse | Unblock-File
 cd C:\Lab\hybrid-ad-entra-lab-master\scripts
-.\04-New-Groups.ps1
+.\01-Install-ADDS.ps1   # then set the VNet DNS server to 172.16.0.4 and reconnect
+.\02-New-OUs.ps1; .\03-Import-Users.ps1; .\04-New-Groups.ps1
+.\05-Delegate-Helpdesk.ps1; .\06-Admin-Tiering.ps1; .\08b-New-GPOs.ps1
 ```
+
+Every script is safe to run twice: existing objects are skipped. Every password is prompted at run time. None are stored in this repository.
